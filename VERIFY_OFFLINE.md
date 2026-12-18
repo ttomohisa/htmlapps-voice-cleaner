@@ -34,3 +34,7 @@ The starter does not enable WebRTC by default. If the application copies `compon
 
 `connect-src 'none'` remains expected. The direct WebRTC DataChannel is intentional peer-to-peer application traffic, not a hidden runtime dependency.
 
+
+## Browser Kitty download
+
+`offline/voice-cleaner-v1.0.2.html` is the verified readable build of version 1.0.2. Browser Kitty pins the upstream commit and SHA-256 of this file. The build embeds its generation time, so a fresh build of the same source can have a different hash. Keep the versioned copy unchanged. For a new version, run the checks above and verify the exact HTML selected for distribution before updating the portal.
