@@ -70,6 +70,9 @@ async function checkOfflineExport(browser, filename, locale, expectedWav) {
     assert.equal(saved.suggestedFilename(), 'offline-copy.wav');
     const result = fs.readFileSync(await saved.path());
     assert.ok(result.equals(expectedWav), filename + ': offline WAV differs from the HTTP result');
+    const hasMap = await page.evaluate(async () =>
+      /sourceMappingURL=/.test(await window.StandaloneAssets.textAsync('gtcrn-wasm', 'main')));
+    assert.equal(hasMap, false, 'The worker script must not reference an external source map');
     assert.deepEqual(issues, [], filename + ': unexpected network request or browser error');
     console.log('[PASS] Offline file preview and WAV export match HTTP for ' + filename);
   } finally {

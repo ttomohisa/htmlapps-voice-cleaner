@@ -22,7 +22,7 @@ The default template is a static browser application with no backend. Its primar
 
 - No ordinary runtime CDN/API connection (`connect-src 'none'`). Optional peer-to-peer WebRTC must be explicit in the product specification and must not introduce hidden signaling/STUN/TURN services.
 - Explicitly pinned and embedded third-party files.
-- Both HTML variants allow WebAssembly compilation via `'wasm-unsafe-eval'`. JavaScript string evaluation remains disabled. The worker imports a Blob built from the pinned GTCRN asset and revokes its temporary URL after loading.
+- Both HTML variants allow WebAssembly compilation via `'wasm-unsafe-eval'`. JavaScript string evaluation remains disabled. The app creates one classic worker script from the pinned GTCRN CommonJS bundle and the audio handler. The script contains no user input. Its Blob URL is reused and revoked when the page is discarded.
 - Committed `dependencies.lock.json` tarball SHA-256 values verified before embedding.
 - SHA-256 records in the generated dependency manifest.
 - No analytics, telemetry, remote fonts, or silent update checks.

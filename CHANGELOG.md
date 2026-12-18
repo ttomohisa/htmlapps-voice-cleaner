@@ -4,7 +4,7 @@
 
 ## 1.0.2 — Offline audio processing
 
-- Fix noise reduction when opening a saved HTML file directly. The audio worker now imports GTCRN from a URL it creates locally.
+- Fix noise reduction when opening a saved HTML file directly. The audio worker includes the GTCRN code in the same script, so local files can process audio without importing another module.
 - Allow embedded WebAssembly to run after the self-extracting HTML expands.
 - Test preview and full WAV export offline for both HTML variants and compare the output with the HTTP build.
 

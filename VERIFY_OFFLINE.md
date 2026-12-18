@@ -13,6 +13,8 @@ After building, run `node scripts/smoke-browser.cjs` with the Playwright setup f
 9. If the app can replace its primary input while processing, change the input mid-process and confirm no stale result from the old input appears.
 10. Confirm output files still open correctly.
 
+Test both HTML variants in Firefox and WebKit when changing the worker or its embedded JavaScript. Some WebKit automation builds block even local HTML when offline emulation is active. In that case, block HTTP, HTTPS and WebSocket connections before navigation, check for attempted requests and open the file directly. Test preview and full processing in the same tab, then check the exported WAV.
+
 For GitHub Pages, one initial request downloads the HTML. Clear the Network panel after the page has loaded, then test the complete app flow.
 
 

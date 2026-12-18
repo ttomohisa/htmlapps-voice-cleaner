@@ -909,7 +909,7 @@
       window.AppToast=Object.freeze({ show({message,actionLabel='',onAction=null,duration=3200,tone='default'}={}) { clearTimeout(toastTimer); toastMessage.textContent=message||''; toast.dataset.tone=tone; toastHandler=typeof onAction==='function'?onAction:null; toastAction.hidden=!toastHandler; toastAction.textContent=actionLabel||''; toast.classList.add('show'); if(duration>0) toastTimer=setTimeout(dismissToast,duration); return {dismiss:dismissToast}; }, dismiss:dismissToast });
       toastAction.addEventListener('click',()=>{ const h=toastHandler; dismissToast(); h?.(); });
 
-      const state={ generation:0, runId:0, resultSwitchId:0, phase:'empty', source:null, sourcePcm:null, duration:0, sourceRate:0, sourceChannels:0, result:null, resultKind:null, resultStart:0, fullResult:null, worker:null, moduleBlob:null, wasmBytes:null, objectUrls:new Set(), resultUrls:new Set() };
+      const state={ generation:0, runId:0, resultSwitchId:0, phase:'empty', source:null, sourcePcm:null, duration:0, sourceRate:0, sourceChannels:0, result:null, resultKind:null, resultStart:0, fullResult:null, worker:null, workerUrl:null, wasmBytes:null, objectUrls:new Set(), resultUrls:new Set() };
       let recording=false, requestingMic=false, recorder=null, recorderStream=null, recorderChunks=[], recordTimer=0, recordStartedAt=0;
       const MAX_BYTES=250*1024*1024, MAX_DURATION=3600, SAMPLE_RATE=16000;
 
@@ -1132,7 +1132,7 @@
 
       let runtimePromise=null;
       async function ensureRuntime(){
-        if(state.moduleBlob&&state.wasmBytes)return;
+        if(state.workerUrl&&state.wasmBytes)return;
         if(!runtimePromise){
           runtimePromise=(async()=>{
             if(!StandaloneAssets.has('gtcrn-wasm','main')||!StandaloneAssets.has('gtcrn-wasm','wasm'))throw new Error(t('runtimeFailed'));
@@ -1140,30 +1140,36 @@
               StandaloneAssets.bytesAsync('gtcrn-wasm','main'),
               StandaloneAssets.bytesAsync('gtcrn-wasm','wasm')
             ]);
-            state.moduleBlob=new Blob([js],{type:'text/javascript'});
+            state.workerUrl=URL.createObjectURL(createWorkerBlob(js));
+            blobUrls.add(state.workerUrl);
             state.wasmBytes=wasm;
           })().finally(()=>{runtimePromise=null;});
         }
         await runtimePromise;
       }
 
-      function workerSource(){ return `
+      // A file:// page and its worker can have different opaque origins. Build a
+      // single classic script from the pinned CommonJS bundle and our handler.
+      function createWorkerBlob(js){
+        return new Blob([`
         'use strict';
-        // A file:// page and its worker may have distinct opaque origins.
-        // Clone the embedded Blob and create its import URL in the consuming worker.
-        async function loadLibrary(blob){
-          const url=URL.createObjectURL(blob);
-          try{return await import(url);}
-          finally{URL.revokeObjectURL(url);}
+        const lib={};
+        // GTCRN only needs Node's url.pathToFileURL for its script location.
+        // The worker's own filename is already an absolute Blob URL.
+        function requireBuiltin(name){
+          if(name!=='url')throw new Error('Unexpected GTCRN dependency: '+name);
+          return {pathToFileURL:value=>new URL(value)};
         }
+        (function(exports,require,__filename){
+        `,js,`
+        })(lib,requireBuiltin,self.location.href);
+
         self.onmessage=async(event)=>{
           const d=event.data;
           if(d.type!=='process')return;
           try{
-            const lib=await loadLibrary(d.moduleBlob);
             const wasmBytes=new Uint8Array(d.wasmBuffer);
-            // Emscripten attempts to resolve gtcrn.wasm relative to import.meta.url even when wasmBinary is supplied.
-            // The module is imported from a Blob URL in standalone mode, so supply locateFile to bypass that lookup.
+            // Emscripten cannot resolve a relative WASM path against a Blob URL.
             const mod=await lib.loadGtcrnModule({wasmBinary:wasmBytes,locateFile:(path)=>path});
             const processor=new lib.GtcrnProcessor(mod,{sampleRate:16000});
             const input=new Float32Array(d.pcmBuffer); const frameSize=processor.frameSize||256; const frames=Math.ceil(input.length/frameSize); const raw=new Float32Array((frames+1)*frameSize); const frame=new Float32Array(frameSize);
@@ -1173,7 +1179,8 @@
             }
             processor.destroy(); const output=raw.slice(frameSize,frameSize+input.length); self.postMessage({type:'done',buffer:output.buffer},[output.buffer]);
           }catch(error){ self.postMessage({type:'error',message:error?.message||String(error)}); }
-        };` }
+        };`],{type:'text/javascript'});
+      }
 
       async function runDenoise(kind){
         if(!state.sourcePcm||recording||['loading-source','loading-runtime','processing'].includes(state.phase))return;
@@ -1199,10 +1206,9 @@
           if(!isCurrent())return;
           setPhase('processing');
           setProgress(true,kind==='preview'?t('processingPreview'):t('processingAll'),4,formatTime(totalSamples/SAMPLE_RATE));
-          const workerUrl=URL.createObjectURL(new Blob([workerSource()],{type:'text/javascript'}));
-          // Chromium rejects a top-level module worker from a local HTML file.
-          try { worker=new Worker(workerUrl); }
-          finally { URL.revokeObjectURL(workerUrl); }
+          // Reuse the script URL until page teardown. WebKit can still be loading it
+          // after the Worker constructor returns.
+          worker=new Worker(state.workerUrl);
           state.worker=worker;
           worker.onmessage=(event)=>{
             if(!isCurrent()||state.worker!==worker)return;
@@ -1226,7 +1232,7 @@
             showError('#processError',t('runtimeFailed'));setPhase('ready');
           };
           const wasmCopy=state.wasmBytes.slice();
-          worker.postMessage({type:'process',moduleBlob:state.moduleBlob,wasmBuffer:wasmCopy.buffer,pcmBuffer:input.buffer},[wasmCopy.buffer,input.buffer]);
+          worker.postMessage({type:'process',wasmBuffer:wasmCopy.buffer,pcmBuffer:input.buffer},[wasmCopy.buffer,input.buffer]);
         }catch(error){
           if(worker){worker.terminate();if(state.worker===worker)state.worker=null;}
           if(!isCurrent())return;

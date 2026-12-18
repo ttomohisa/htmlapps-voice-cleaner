@@ -13,7 +13,7 @@ Version 1.0.2. Voice Cleaner reduces background noise in speech with local GTCRN
 - Loading: decode via native browser audio decoder, show metadata/waveform. On failure explain unsupported format.
 - Ready: choose playback position; try 10 seconds or process all.
 - Loading engine: load embedded pinned GTCRN JS/WASM model without network.
-- A classic Worker creates a temporary URL for the embedded GTCRN JavaScript Blob, imports it, and revokes the URL. It processes 256-sample frames at 16 kHz with streaming state, progress and cancellation.
+- A classic Worker runs the embedded GTCRN CommonJS bundle and the audio handler as one script, avoiding cross-origin module imports from local files. It processes 256-sample frames at 16 kHz with streaming state, progress and cancellation.
 - Result: original / cleaned synchronized A/B playback, interactive waveform seek bar with linked original/cleaned playheads, editable filename and WAV save.
 - Error: provide a localized error, preserve the current source and last successful results, and allow retry.
 
