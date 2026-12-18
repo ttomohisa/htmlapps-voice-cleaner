@@ -79,7 +79,9 @@ GitHub Pagesで公開されたHTMLを開けば、登録・インストールな�
 
 ## 単一HTMLとオフライン利用
 
-ビルド時に、固定された `@sapphi-red/gtcrn-wasm` のJavaScript・WASM（GTCRNのモデルを内包）をHTMLへ埋め込みます。ブラウザ内でのGTCRN推論はWeb Workerで実行します。
+通常版と自己展開版はどちらも、保存したHTMLをブラウザで直接開いて使えます。ネット接続を切った状態で音声ファイルを選び、試聴、全体のノイズ軽減、WAVの保存まで行えます。以前の版で処理を開始できなかった場合は、v1.0.2以降のHTMLを保存し直してください。
+
+GTCRNのモデル、WebAssembly、JavaScriptはHTMLに含まれています。音声処理を担当するWeb Workerが、同梱されたコードを直接読み込みます。
 
 生成される主なファイルは次のとおりです。
 

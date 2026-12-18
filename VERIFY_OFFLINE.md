@@ -1,5 +1,7 @@
 # Offline Verification
 
+After building, run `node scripts/smoke-browser.cjs` with the Playwright setup from the standalone validation workflow. The test opens both generated files via `file://` in fresh offline contexts. It checks the preview, a user-edited filename, byte equality with the WAV produced over HTTP, browser errors and unexpected HTTP requests. Serving the app on localhost alone misses restrictions on workers launched by local files.
+
 1. Run `build-standalone.bat`.
 2. Open `dist/index.html` and `dist/index.self-extract.html` directly.
 3. Open browser developer tools and clear the Network panel.
@@ -10,6 +12,8 @@
 8. Change the suggested output filename, export, and confirm both the filename and file contents are correct.
 9. If the app can replace its primary input while processing, change the input mid-process and confirm no stale result from the old input appears.
 10. Confirm output files still open correctly.
+
+Test both HTML variants in Firefox and WebKit when changing the worker or its embedded JavaScript. Some WebKit automation builds block even local HTML when offline emulation is active. In that case, block HTTP, HTTPS and WebSocket connections before navigation, check for attempted requests and open the file directly. Test preview and full processing in the same tab, then check the exported WAV.
 
 For GitHub Pages, one initial request downloads the HTML. Clear the Network panel after the page has loaded, then test the complete app flow.
 
@@ -32,3 +36,7 @@ The starter does not enable WebRTC by default. If the application copies `compon
 
 `connect-src 'none'` remains expected. The direct WebRTC DataChannel is intentional peer-to-peer application traffic, not a hidden runtime dependency.
 
+
+## Browser Kitty download
+
+`offline/voice-cleaner-v1.0.2.html` is the verified readable build of version 1.0.2. Browser Kitty pins the upstream commit and SHA-256 of this file. The build embeds its generation time, so a fresh build of the same source can have a different hash. Keep the versioned copy unchanged. For a new version, run the checks above and verify the exact HTML selected for distribution before updating the portal.

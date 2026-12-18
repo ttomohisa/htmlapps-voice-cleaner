@@ -6,14 +6,14 @@
 - Move existing lower build disclosure intact to the final scrollable Help content. Keep metadata available on phone and desktop; preserve keyboard activation and existing modal scroll behavior.
 - Existing equivalent local-processing badges remain `Fully local processing`; privacy text, runtime, versions and dependencies stay unchanged.
 
-Version 1.0.1. Browser Kitty. Primary purpose: locally reduce background noise in spoken recordings with GTCRN WebAssembly, compare with original, then save WAV.
+Version 1.0.2. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
 
 ## Workflow and state
 - Empty: choose/drop audio/video or record; output unavailable.
 - Loading: decode via native browser audio decoder, show metadata/waveform. On failure explain unsupported format.
 - Ready: choose playback position; try 10 seconds or process all.
 - Loading engine: load embedded pinned GTCRN JS/WASM model without network.
-- Processing: work in a module Worker using 256-sample 16 kHz frames with preserved streaming state; show progress and cancellation.
+- A classic Worker runs the embedded GTCRN CommonJS bundle and the audio handler as one script, avoiding cross-origin module imports from local files. It processes 256-sample frames at 16 kHz with streaming state, progress and cancellation.
 - Result: original / cleaned synchronized A/B playback, interactive waveform seek bar with linked original/cleaned playheads, editable filename and WAV save.
 - Error: provide a localized error, preserve the current source and last successful results, and allow retry.
 
@@ -63,4 +63,5 @@ Version 1.0.1. Browser Kitty. Primary purpose: locally reduce background noise i
 - Empty state; valid/invalid file; supported audio/video decode; microphone permission and recording; 10-second preview; full processing; cancel during first engine startup and during Worker execution; stale callbacks; replacement accept/cancel/decode failure; A/B aligned playback; preserved full WAV after a preview; WAV name and header; language switching.
 - Desktop and smartphone, no horizontal overflow, help scroll to bottom, bottom nav doesn't cover content.
 - Waveform seeking with mouse/touch/keyboard, playhead tracking during playback, original/cleaned seek synchronization, and cursor reset when loading a replacement file.
-- Both HTML output variants and repository-root copy build with pinned dependency lock; no external runtime connections.
+- Both HTML variants and the repository-root copy use the pinned dependencies and require no external connections.
+- Open each HTML variant via `file://` in a fresh offline browser context. Preview audio and save a full WAV matching the HTTP build for the same input.

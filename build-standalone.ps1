@@ -113,6 +113,7 @@ function Get-MimeType([string]$Path) {
   switch ([System.IO.Path]::GetExtension($Path).ToLowerInvariant()) {
     ".js" { return "text/javascript" }
     ".mjs" { return "text/javascript" }
+    ".cjs" { return "text/javascript" }
     ".css" { return "text/css" }
     ".json" { return "application/json" }
     ".wasm" { return "application/wasm" }
@@ -130,7 +131,7 @@ function Get-MimeType([string]$Path) {
 
 function Get-AssetBytes([string]$Path, [bool]$StripSourceMapComment) {
   if (-not (Test-Path $Path)) { throw "Dependency asset not found: $Path" }
-  if ($StripSourceMapComment -and [System.IO.Path]::GetExtension($Path) -in @(".js", ".mjs", ".css")) {
+  if ($StripSourceMapComment -and [System.IO.Path]::GetExtension($Path) -in @(".js", ".mjs", ".cjs", ".css")) {
     $text = [System.IO.File]::ReadAllText($Path, [System.Text.Encoding]::UTF8)
     $text = [regex]::Replace($text, "(?m)^\s*//# sourceMappingURL=.*$", "")
     $text = [regex]::Replace($text, "(?m)^\s*/\*# sourceMappingURL=.*?\*/\s*$", "")

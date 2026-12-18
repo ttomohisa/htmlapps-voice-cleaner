@@ -14,7 +14,7 @@
       "assets": [
         {
           "key": "main",
-          "path": "dist/index.js",
+          "path": "dist/index.cjs",
           "mime": "text/javascript",
           "stripSourceMapComment": true,
           "compression": "auto"

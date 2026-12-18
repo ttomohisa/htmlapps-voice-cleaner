@@ -79,7 +79,9 @@ On mobile, the bottom navigation provides Audio, Clean, and Save actions. Save s
 
 ## Single HTML and offline use
 
-At build time, the exact pinned `@sapphi-red/gtcrn-wasm` JavaScript and WASM assets (including the GTCRN model) are embedded in the HTML. GTCRN inference runs in a Web Worker.
+Open either the readable or the self-extracting HTML file directly in your browser. You can select a recording, preview the cleanup, process the full file and save a WAV while offline. If processing failed to start in an older copy, download version 1.0.2 or later.
+
+The HTML includes the GTCRN model, WebAssembly and JavaScript. The audio worker loads the embedded code locally.
 
 | Generated file | Purpose |
 | --- | --- |
