@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
 const { chromium } = require(path.resolve('.browser-smoke/node_modules/playwright-core'));
 const root = path.resolve('dist');
@@ -33,6 +34,49 @@ function pcmWav(seconds = 2, rate = 16000) {
   }
   return wav;
 }
+
+// Loading over localhost misses restrictions on workers in a file:// document.
+async function checkOfflineExport(browser, filename, locale, expectedWav) {
+  const context = await browser.newContext({ locale, acceptDownloads: true });
+  const issues = [];
+  try {
+    await context.setOffline(true);
+    context.on('request', request => {
+      if (/^https?:/i.test(request.url())) issues.push(request.url());
+    });
+    const page = await context.newPage();
+    page.on('pageerror', error => issues.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error') issues.push(message.text());
+    });
+    await page.goto(pathToFileURL(path.join(root, filename)).href);
+    await page.locator('#fileInput').setInputFiles({
+      name: 'offline.wav', mimeType: 'audio/wav', buffer: pcmWav()
+    });
+    assert.equal(await page.evaluate(() => navigator.onLine), false);
+    await page.locator('#previewButton').click();
+    await page.waitForFunction(() => !document.querySelector('#resultSection').hidden ||
+      document.querySelector('#processError').textContent.trim(), null, { timeout: 45000 });
+    assert.equal(await page.locator('#processError').textContent(), '', filename + ': preview failed, ' + issues.join(', '));
+    assert.ok(await page.locator('#saveButton').isDisabled(), 'A preview is not a full export');
+    await page.locator('#processButton').click();
+    await page.waitForFunction(() => !document.querySelector('#saveButton').disabled ||
+      document.querySelector('#processError').textContent.trim(), null, { timeout: 45000 });
+    assert.equal(await page.locator('#processError').textContent(), '', filename + ': processing failed');
+    await page.locator('#outputFilename').fill('offline-copy');
+    const download = page.waitForEvent('download', { timeout: 10000 });
+    await page.locator('#saveButton').click();
+    const saved = await download;
+    assert.equal(saved.suggestedFilename(), 'offline-copy.wav');
+    const result = fs.readFileSync(await saved.path());
+    assert.ok(result.equals(expectedWav), filename + ': offline WAV differs from the HTTP result');
+    assert.deepEqual(issues, [], filename + ': unexpected network request or browser error');
+    console.log('[PASS] Offline file preview and WAV export match HTTP for ' + filename);
+  } finally {
+    await context.close();
+  }
+}
+
 const server = http.createServer((req, res) => {
   if (req.url === '/' || req.url === '/index.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -128,6 +172,8 @@ const server = http.createServer((req, res) => {
     assert.equal(wavData.toString('ascii', 8, 12), 'WAVE', 'WAV format header missing');
     assert.equal(wavData.readUInt32LE(24), 16000, 'Incorrect WAV sample rate');
     assert.ok(wavData.length > 32000, 'Exported WAV contains too little audio');
+    await checkOfflineExport(browser, 'index.html', 'ja-JP', wavData);
+    await checkOfflineExport(browser, 'index.self-extract.html', 'en-US', wavData);
 
     // Browser back/forward cache must not revoke the audio Blob URLs.
     await page.evaluate(()=>{

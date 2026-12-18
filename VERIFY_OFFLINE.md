@@ -1,5 +1,7 @@
 # Offline Verification
 
+After building, run `node scripts/smoke-browser.cjs` with the Playwright setup from the standalone validation workflow. The test opens both generated files via `file://` in fresh offline contexts. It checks the preview, a user-edited filename, byte equality with the WAV produced over HTTP, browser errors and unexpected HTTP requests. Serving the app on localhost alone misses restrictions on workers launched by local files.
+
 1. Run `build-standalone.bat`.
 2. Open `dist/index.html` and `dist/index.self-extract.html` directly.
 3. Open browser developer tools and clear the Network panel.

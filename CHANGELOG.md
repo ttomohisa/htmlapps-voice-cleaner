@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.2 — Offline audio processing
+
+- Fix noise reduction when opening a saved HTML file directly. The audio worker now imports GTCRN from a URL it creates locally.
+- Allow embedded WebAssembly to run after the self-extracting HTML expands.
+- Test preview and full WAV export offline for both HTML variants and compare the output with the HTTP build.
+
 ## 1.0.1 — Audio and mobile reliability
 
 - Simplify Japanese and English intro copy, remove redundant feature cards, and hide the local-processing badge and informational footer on phone widths.
