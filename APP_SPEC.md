@@ -6,7 +6,7 @@
 - Move existing lower build disclosure intact to the final scrollable Help content. Keep metadata available on phone and desktop; preserve keyboard activation and existing modal scroll behavior.
 - Existing equivalent local-processing badges remain `Fully local processing`; privacy text, runtime, versions and dependencies stay unchanged.
 
-Version 1.0.2. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
+Version 1.0.3. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
 
 ## Workflow and state
 - Empty: choose/drop audio/video or record; output unavailable.
@@ -37,6 +37,7 @@ Version 1.0.2. Voice Cleaner reduces background noise in speech with local GTCRN
 - Processing converts input to 16 kHz mono.
 - Frame process has 256-sample delay, compensated by flush/trim before preview/export.
 - Output is 16-bit PCM WAV, 16 kHz, mono.
+- Derive the suggested name by removing the input extension once and adding `-cleaned`. Keep internal dots and revision numbers when saving. Normalize a typed WAV suffix, replace unsafe characters and use `voice-cleaner.wav` for an empty stem.
 - Do not claim arbitrary user-facing model strength: one GTCRN processing mode.
 - Preview is 10 seconds from the source waveform/playback seek position; full processing is separate.
 - Each waveform shows a live progress cursor; click, tap, or drag to seek. Native range controls support arrow keys, Home and End.

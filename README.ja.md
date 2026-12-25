@@ -14,8 +14,6 @@ Voice Cleanerは、**録音された声の背景ノイズをブラウザ内で�
 
 GitHub Pagesで公開されたHTMLを開けば、登録・インストールなしで利用できます。音声・動画ファイル、マイク録音、処理結果は端末内だけで扱われ、サーバーへアップロードしません。
 
-**公開状況:** GitHub Pagesが未設定、または `main` へのデプロイが完了していない場合、上のURLはまだ開けません。公開状況は[GitHub PagesのActions](https://github.com/ttomohisa/htmlapps-voice-cleaner/actions/workflows/deploy-pages.yml)で確認できます。
-
 [![音声を読み込んだVoice Cleanerの画面](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-voice-cleaner/)
 
 [スマートフォン画面のスクリーンショット](assets/screenshot-mobile.png)
@@ -35,7 +33,7 @@ GitHub Pagesで公開されたHTMLを開けば、登録・インストールな�
 
 ### Webで使う
 
-[GitHub Pages版Voice Cleaner](https://ttomohisa.github.io/htmlapps-voice-cleaner/)が公開されていれば、そのまま開いて音声・動画を選択できます。インストールやユーザー登録は不要です。まだ公開されていない場合は、以下の単一HTML版を利用できます。
+[Voice Cleaner](https://ttomohisa.github.io/htmlapps-voice-cleaner/)を開いて音声や動画を選択します。オフラインで使う場合は[最新リリース](https://github.com/ttomohisa/htmlapps-voice-cleaner/releases/latest)からHTMLを保存してください。
 
 ### 単一HTMLを使う
 
@@ -60,6 +58,8 @@ GitHub Pagesで公開されたHTMLを開けば、登録・インストールな�
 3. **10秒試す** — 「現在位置から10秒試す」を押し、処理前後を聞き比べます。
 4. **全体を処理する** — 効果を確認できたら「ファイル全体をきれいにする」を押します。処理中は進捗が表示され、キャンセルできます。
 5. **聞き比べて保存** — 「元の音声」「処理後」を切り替えます。2本の結果波形は同じ再生位置へ連動します。ファイル名を編集し、「WAVで保存」を押します。
+
+たとえば `会議.12.26.wav` を開くと、保存名は `会議.12.26-cleaned.wav` になります。保存前に名前を変更できます。拡張子 `.wav` は自動で付きます。
 
 10秒プレビューは試聴用です。**WAV保存はファイル全体の処理後**に利用できます。全体を処理した後で10秒プレビューを作っても、直前の全体処理結果を引き続き保存できます。保存欄には対象を表示します。ノイズ低減の強度調整はなく、GTCRNによる一定の処理を行います。
 
@@ -103,7 +103,7 @@ GTCRNのモデル、WebAssembly、JavaScriptはHTMLに含まれています。�
 2. `main` に変更を反映するか、[Deploy standalone app to GitHub Pages](https://github.com/ttomohisa/htmlapps-voice-cleaner/actions/workflows/deploy-pages.yml) を手動実行します。
 3. GitHub Actionsのデプロイ結果で公開URLを確認します。
 
-公開先は[https://ttomohisa.github.io/htmlapps-voice-cleaner/](https://ttomohisa.github.io/htmlapps-voice-cleaner/)を想定しています。PR内の変更は `main` へマージされるまでGitHub Pagesには反映されません。公開設定とデプロイが完了するまでは、上記URLが利用できない場合があります。
+`main` へのマージ後、デプロイが成功すると[公開版](https://ttomohisa.github.io/htmlapps-voice-cleaner/)に変更が反映されます。
 
 ## タグ・GitHub Releaseの自動作成
 

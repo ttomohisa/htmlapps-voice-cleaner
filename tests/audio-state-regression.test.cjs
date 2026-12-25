@@ -32,6 +32,19 @@ test('replacement stages validation and confirmation ahead of old-source release
   assert.match(segment,/preparedUrl=URL\.createObjectURL\(pcmToWav\(decoded\.pcm\)\)/);
 });
 
+test('WAV export keeps dotted stems, normalizes the suffix and rejects empty names',()=>{
+  const start=html.indexOf('function safeStem(');
+  const end=html.indexOf('function updateSourceMeta(',start);
+  assert.ok(start>0&&end>start);
+  const filename=new Function('APP_CONFIG','$',html.slice(start,end)+';return outputName();');
+  for(const [value,expected] of [
+    ['会議.12.26','会議.12.26.wav'],['take.04.WAV ','take.04.wav'],
+    ['bad/name:2','bad name 2.wav'],['  ','voice-cleaner.wav'],
+    ['.wav','voice-cleaner.wav'],['...','voice-cleaner.wav'],
+    ['NUL','_NUL.wav'],['take.wav.wav','take.wav'],['a'.repeat(118)+'2','a'.repeat(118)+'2.wav']
+  ]) assert.equal(filename({slug:'voice-cleaner'},()=>({value})),expected);
+});
+
 test('a preview cannot overwrite the most recently completed full WAV',()=>{
   assert.match(html,/if\(kind==='full'\)state\.fullResult=output/);
   assert.match(html,/pcmToWav\(state\.fullResult\)/);

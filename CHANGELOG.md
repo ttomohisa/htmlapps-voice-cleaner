@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 — WAV filenames and offline app information
 
+- Preserve the full stem of names such as `interview.take.02.wav` when suggesting and editing the WAV filename.
+- Verify the suggested name, edited name and WAV contents in both offline HTML builds.
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 

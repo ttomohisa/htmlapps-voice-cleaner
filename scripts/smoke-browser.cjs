@@ -7,7 +7,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
-const { chromium } = require(path.resolve('.browser-smoke/node_modules/playwright-core'));
+const { chromium, webkit } = require(path.resolve('.browser-smoke/node_modules/playwright-core'));
 const root = path.resolve('dist');
 const candidates = [
   process.env.CHROME_PATH,
@@ -40,7 +40,17 @@ async function checkOfflineExport(browser, filename, locale, expectedWav) {
   const context = await browser.newContext({ locale, acceptDownloads: true });
   const issues = [];
   try {
-    await context.setOffline(true);
+    // WebKit also blocks file: navigation when offline emulation is on.
+    const isWebKit = browser.browserType() === webkit;
+    if (isWebKit) {
+      await context.route(/^https?:/i, route => route.abort());
+      await context.routeWebSocket(/.*/, socket => {
+        issues.push(socket.url());
+        return socket.close();
+      });
+    } else {
+      await context.setOffline(true);
+    }
     context.on('request', request => {
       if (/^https?:/i.test(request.url())) issues.push(request.url());
     });
@@ -51,9 +61,9 @@ async function checkOfflineExport(browser, filename, locale, expectedWav) {
     });
     await page.goto(pathToFileURL(path.join(root, filename)).href);
     await page.locator('#fileInput').setInputFiles({
-      name: 'offline.wav', mimeType: 'audio/wav', buffer: pcmWav()
+      name: 'offline.take.02.wav', mimeType: 'audio/wav', buffer: pcmWav()
     });
-    assert.equal(await page.evaluate(() => navigator.onLine), false);
+    if (!isWebKit) assert.equal(await page.evaluate(() => navigator.onLine), false);
     await page.locator('#previewButton').click();
     await page.waitForFunction(() => !document.querySelector('#resultSection').hidden ||
       document.querySelector('#processError').textContent.trim(), null, { timeout: 45000 });
@@ -63,18 +73,30 @@ async function checkOfflineExport(browser, filename, locale, expectedWav) {
     await page.waitForFunction(() => !document.querySelector('#saveButton').disabled ||
       document.querySelector('#processError').textContent.trim(), null, { timeout: 45000 });
     assert.equal(await page.locator('#processError').textContent(), '', filename + ': processing failed');
-    await page.locator('#outputFilename').fill('offline-copy');
-    const download = page.waitForEvent('download', { timeout: 10000 });
-    await page.locator('#saveButton').click();
-    const saved = await download;
-    assert.equal(saved.suggestedFilename(), 'offline-copy.wav');
-    const result = fs.readFileSync(await saved.path());
-    assert.ok(result.equals(expectedWav), filename + ': offline WAV differs from the HTTP result');
+    const output = page.locator('#outputFilename');
+    assert.equal(await output.inputValue(), 'offline.take.02-cleaned');
+    for (const [edited, expected] of [
+      [null, 'offline.take.02-cleaned.wav'],
+      ['mix.rev.3', 'mix.rev.3.wav'],
+      ['mix.rev.3.WAV', 'mix.rev.3.wav']
+    ]) {
+      if (edited !== null) await output.fill(edited);
+      const download = page.waitForEvent('download', { timeout: 10000 });
+      await page.locator('#saveButton').click();
+      const saved = await download;
+      assert.equal(saved.suggestedFilename(), expected);
+      const result = fs.readFileSync(await saved.path());
+      assert.equal(result.toString('ascii', 0, 4), 'RIFF');
+      assert.equal(result.length, pcmWav().length);
+      expectedWav ??= result;
+      assert.ok(result.equals(expectedWav), filename + ': WAV differs from the reference export');
+    }
     const hasMap = await page.evaluate(async () =>
       /sourceMappingURL=/.test(await window.StandaloneAssets.textAsync('gtcrn-wasm', 'main')));
     assert.equal(hasMap, false, 'The worker script must not reference an external source map');
     assert.deepEqual(issues, [], filename + ': unexpected network request or browser error');
-    console.log('[PASS] Offline file preview and WAV export match HTTP for ' + filename);
+    console.log('[PASS] Offline file preview, filenames and WAV export for ' + filename);
+    return expectedWav;
   } finally {
     await context.close();
   }
@@ -93,6 +115,13 @@ const server = http.createServer((req, res) => {
   const logs = [];
   try {
     assert.ok(fs.existsSync(path.join(root, 'index.html')), 'Standalone HTML missing');
+    if (process.argv.includes('--webkit')) {
+      browser = await webkit.launch();
+      console.log('WebKit', browser.version(), process.platform);
+      const wav = await checkOfflineExport(browser, 'index.html', 'ja-JP');
+      await checkOfflineExport(browser, 'index.self-extract.html', 'en-US', wav);
+      return;
+    }
     const executablePath = candidates.find((candidate) => fs.existsSync(candidate));
     assert.ok(executablePath, 'Chrome/Edge executable was not found on this runner');
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

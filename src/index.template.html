@@ -1039,8 +1039,17 @@
       function makeUrl(blob,kind='source'){ const url=URL.createObjectURL(blob); (kind==='result'?state.resultUrls:state.objectUrls).add(url); return url; }
       function formatTime(seconds){ seconds=Math.max(0,Number(seconds)||0); const m=Math.floor(seconds/60), s=Math.floor(seconds%60); return `${m}:${String(s).padStart(2,'0')}`; }
       function formatBytes(bytes){ if(bytes<1024*1024) return `${(bytes/1024).toFixed(0)} KB`; return `${(bytes/1024/1024).toFixed(bytes>10*1024*1024?0:1)} MB`; }
-      function safeStem(name){ return (name||APP_CONFIG.slug).replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim().slice(0,110) || APP_CONFIG.slug; }
-      function outputName(){ const raw=$('#outputFilename').value; return `${safeStem(raw)}.wav`; }
+      function safeStem(name,limit=120){
+        const stem=name.replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g,' ').replace(/\s+/g,' ').trim()
+          .slice(0,limit).replace(/[\ud800-\udbff]$/,'').replace(/[. ]+$/,'');
+        if(!stem)return APP_CONFIG.slug;
+        return /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(stem)?'_'+stem:stem;
+      }
+      function outputName(){
+        // The field already holds the stem. Only a pasted WAV suffix is redundant.
+        const raw=$('#outputFilename').value.trim().replace(/(?:\.wav)+$/i,'');
+        return safeStem(raw)+'.wav';
+      }
       function updateSourceMeta(){
         if(!state.sourcePcm)return;
         $('#sourceMeta').textContent=`${formatTime(state.duration)} · ${state.sourceChannels===1?t('monoLabel'):`${state.sourceChannels} ch`}`;
@@ -1239,7 +1248,7 @@
           updateSourceMeta();
           resetWaveSeeks();syncSeekGroup(seekGroups[0],0);
           $('#sourceAudio').src=preparedUrl;
-          $('#outputFilename').value=`${safeStem(file.name)}-cleaned`;
+          $('#outputFilename').value=safeStem(file.name.replace(/\.[^.]+$/,''),110)+'-cleaned';
           requestAnimationFrame(()=>{drawWave($('#sourceWaveCanvas'),decoded.pcm);if(previous&&!$('#replaceButton').disabled)$('#replaceButton').focus();});
           setPhase('ready');window.AppToast.show({message:t('decoded'),tone:'success'});
         }catch(error){
