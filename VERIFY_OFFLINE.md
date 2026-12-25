@@ -17,6 +17,8 @@ Test both HTML variants in Firefox and WebKit when changing the worker or its em
 
 For GitHub Pages, one initial request downloads the HTML. Clear the Network panel after the page has loaded, then test the complete app flow.
 
+The macOS CI job runs `node scripts/smoke-browser.cjs --webkit` on the same Windows-built files with HTTP, HTTPS and WebSockets blocked. It compares both WAV exports in WebKit. The Chromium job also compares them with the HTTP result. WebKit automation does not establish compatibility with a specific iPhone or Safari release.
+
 
 ## Self-extracting variant
 
@@ -39,4 +41,4 @@ The starter does not enable WebRTC by default. If the application copies `compon
 
 ## Browser Kitty download
 
-`offline/voice-cleaner-v1.0.2.html` is the verified readable build of version 1.0.2. Browser Kitty pins the upstream commit and SHA-256 of this file. The build embeds its generation time, so a fresh build of the same source can have a different hash. Keep the versioned copy unchanged. For a new version, run the checks above and verify the exact HTML selected for distribution before updating the portal.
+Browser Kitty uses the web build as its offline download. Compare the downloaded bytes with the HTML actually served by the portal and exercise the local file. The build embeds its generation time, so a fresh build of the same source can have a different hash. Keep `offline/voice-cleaner-v1.0.2.html` unchanged as a historical copy.

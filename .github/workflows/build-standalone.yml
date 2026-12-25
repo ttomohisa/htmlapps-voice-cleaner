@@ -66,6 +66,27 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  webkit-offline:
+    name: Export WAV from both offline files in WebKit
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v8
+        with:
+          name: standalone-html-${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Test local audio with networking blocked
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --prefix .browser-smoke playwright-core@1.55.0
+          node .browser-smoke/node_modules/playwright-core/cli.js install webkit
+          node scripts/smoke-browser.cjs --webkit
+
   verify-release-bundle:
     name: Verify release bundle before merge
     needs: build

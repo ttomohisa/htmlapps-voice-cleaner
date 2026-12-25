@@ -12,9 +12,7 @@ Voice Cleaner **reduces background noise in recordings of spoken audio, entirely
 
 ### [Open Voice Cleaner on GitHub Pages](https://ttomohisa.github.io/htmlapps-voice-cleaner/)
 
-Once published on GitHub Pages, Voice Cleaner needs no installation or registration. Files, microphone recordings, and processing results stay in your browser and are not uploaded to a server.
-
-**Availability:** The link may not be accessible until GitHub Pages is enabled and a deployment from `main` completes. Check [GitHub Pages Actions](https://github.com/ttomohisa/htmlapps-voice-cleaner/actions/workflows/deploy-pages.yml) for the deployment status.
+Voice Cleaner needs no installation or registration. Files, microphone recordings and processed audio stay in your browser.
 
 [![Voice Cleaner with an audio file loaded](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-voice-cleaner/)
 
@@ -35,7 +33,7 @@ Once published on GitHub Pages, Voice Cleaner needs no installation or registrat
 
 ### Use the web app
 
-When the [GitHub Pages version of Voice Cleaner](https://ttomohisa.github.io/htmlapps-voice-cleaner/) is available, open it and select an audio or video file. No account or installation is needed. Until it is published, you can use the standalone HTML file described below.
+Open [Voice Cleaner](https://ttomohisa.github.io/htmlapps-voice-cleaner/) and choose an audio or video file. To work offline, download the HTML from the [latest release](https://github.com/ttomohisa/htmlapps-voice-cleaner/releases/latest).
 
 ### Use a standalone HTML file
 
@@ -60,6 +58,8 @@ The normal HTML build does not require Python or Node.js. It uses Windows PowerS
 3. **Preview 10 seconds** — Select “Try 10 seconds from here” to compare a short portion.
 4. **Process the entire recording** — If the result sounds useful, run “Clean the whole file.” Progress is displayed, and the operation can be cancelled.
 5. **Compare and save** — Switch between Original and Cleaned, seeking either result waveform to move both playheads. Edit the output filename, then save the WAV.
+
+For an input named `interview.take.02.wav`, the suggested download is `interview.take.02-cleaned.wav`. You can edit the name before saving. The app adds the `.wav` extension automatically.
 
 The 10-second preview is for listening. **WAV export becomes available after processing the whole recording.** Later previews retain the last complete WAV for the current audio, and the save section identifies which result will be downloaded. GTCRN uses a fixed processing mode; there is no noise-reduction strength slider.
 
@@ -101,7 +101,7 @@ This repository includes a workflow that builds, verifies, and deploys the app o
 2. Push to `main` or manually trigger [Deploy standalone app to GitHub Pages](https://github.com/ttomohisa/htmlapps-voice-cleaner/actions/workflows/deploy-pages.yml).
 3. Find the published URL in the GitHub Actions deployment output.
 
-The planned URL is [https://ttomohisa.github.io/htmlapps-voice-cleaner/](https://ttomohisa.github.io/htmlapps-voice-cleaner/). Changes in a pull request do not appear on GitHub Pages until they are merged into `main`. The URL may remain unavailable until Pages is enabled and a deployment succeeds.
+The [live app](https://ttomohisa.github.io/htmlapps-voice-cleaner/) updates after changes reach `main` and the Pages deployment succeeds.
 
 ## Automatic tags and GitHub Releases
 
