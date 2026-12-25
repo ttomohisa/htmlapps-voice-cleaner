@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## 1.0.2 — Offline audio processing
 
 - Fix noise reduction when opening a saved HTML file directly. The audio worker includes the GTCRN code in the same script, so local files can process audio without importing another module.

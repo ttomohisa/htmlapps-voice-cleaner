@@ -1,0 +1,40 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 ttomohisa",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "@sapphi-red/gtcrn-wasm 0.0.3",
+      "file": "licenses/bundled/-sapphi-red-gtcrn-wasm-LICENSE.txt",
+      "sha256": "de331a92b53da65a6d869bb837274698c4a1c6aa225d322ce1c7be0e1728be09"
+    },
+    {
+      "name": "GTCRN (MIT)",
+      "file": "licenses/bundled/GTCRN-MIT.txt",
+      "sha256": "832749941d198bd92542790768138ac8bd73ce05302c5651a37fe6b76b1496d7"
+    },
+    {
+      "name": "PFFFT",
+      "file": "licenses/bundled/PFFFT.txt",
+      "sha256": "c3102cc75d56f1d0109452cd3d2fc22a92a6245706929cb065154099b2909d31"
+    }
+  ],
+  "sources": [
+    {
+      "component": "@sapphi-red/gtcrn-wasm 0.0.3",
+      "sha256": "d0dd19d7494d687834657a8d16914849fc38bf6863532c9213d24642470ff7f2"
+    },
+    {
+      "component": "GTCRN (MIT)",
+      "url": "https://raw.githubusercontent.com/Xiaobin-Rong/gtcrn/main/LICENSE",
+      "sha256": "c467165e5860b4a7494ef4a6e2788e4115d95b5b8989bb5f86287089adddf794"
+    },
+    {
+      "component": "PFFFT",
+      "url": "https://raw.githubusercontent.com/marton78/pffft/master/LICENSE.txt",
+      "sha256": "6c99fce38c991ff104307ecebe20ff014b5e1f5d9e3426da292da8417c7a78cd"
+    }
+  ]
+}
