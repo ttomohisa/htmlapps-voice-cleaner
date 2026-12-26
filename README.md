@@ -175,3 +175,7 @@ This application is licensed under the [MIT License](LICENSE). Embedded third-pa
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
+
+## v1.0.4
+
+Show audio load status in the header so the recording button stays reachable after rotation.

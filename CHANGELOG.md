@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 - 2026-12-26
+
+- Show audio load status in the header so the recording button stays reachable after rotation.
+
 ## 1.0.3 — WAV filenames and offline app information
 
 - Preserve the full stem of names such as `interview.take.02.wav` when suggesting and editing the WAV filename.

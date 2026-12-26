@@ -6,7 +6,7 @@
 - Move existing lower build disclosure intact to the final scrollable Help content. Keep metadata available on phone and desktop; preserve keyboard activation and existing modal scroll behavior.
 - Existing equivalent local-processing badges remain `Fully local processing`; privacy text, runtime, versions and dependencies stay unchanged.
 
-Version 1.0.3. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
+Version 1.0.4. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
 
 ## Workflow and state
 - Empty: choose/drop audio/video or record; output unavailable.
@@ -74,3 +74,7 @@ Version 1.0.3. Voice Cleaner reduces background noise in speech with local GTCRN
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
+
+## v1.0.4 — Interaction requirements
+
+Show audio load status in the header so the recording button stays reachable after rotation.
