@@ -687,6 +687,29 @@
     [data-bk-panel="help"] .dialog-body,[data-bk-panel="help"] .help-body{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
     [data-bk-panel="help"] [data-bk-about] pre{tab-size:2}
     @media(max-width:820px){.local-badge,.local-processing-badge,.app-overview .privacy-chip,#localBadge,[data-i18n=localBadge]{display:none!important}}
+
+    /* Use the existing header row so feedback cannot cover the next control. */
+    .app-header #appToast { display: none; }
+    .app-header #appToast.show {
+      position: static; display: flex; align-items: center; gap: 6px;
+      min-width: 0; max-width: none; width: auto; padding: 0;
+      border: 0; background: transparent; box-shadow: none;
+      color: var(--accent, #16624f); transform: none; transition: none;
+    }
+    .app-header #appToastMessage {
+      min-width: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 600; line-height: 1.35;
+    }
+    @media (max-width: 600px) {
+      .brand:has(> #appToast.show) { flex: 1 1 0; min-width: 0; }
+      .brand:has(> #appToast.show) {
+        display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: 1px;
+      }
+      .brand:has(> #appToast.show) .brand-mark { grid-column: 1; grid-row: 1 / 3; }
+      .brand:has(> #appToast.show) .brand-copy { grid-column: 2; grid-row: 1; }
+      .brand:has(> #appToast.show) .brand-meta { display: none; }
+      .brand > #appToast.show { grid-column: 2; grid-row: 2; }
+      .app-header .header-actions { flex-shrink: 0; }
+    }
   </style>
 </head>
 <body>
@@ -873,7 +896,7 @@
     <div class="dialog-body">
       <!-- APP:HELP:BEGIN -->
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
-      <ol><li data-i18n="helpStep1">音声または動画を選びます。必要ならブラウザーで直接録音できます。</li><li data-i18n="helpStep2">波形上のシークバーを動かして位置を選び、「現在位置から10秒試す」で確認します。良ければ全体を処理します。</li><li data-i18n="helpStep3">処理後は同じ再生位置のまま元音声と処理後を切り替えて確認し、WAVで保存します。</li></ol>
+      <ol><li data-i18n="helpStep1">音声または動画を選びます。必要ならブラウザーで直接録音できます。読み込みが終わると、画面上部に通知が出ます。</li><li data-i18n="helpStep2">波形上のシークバーを動かして位置を選び、「現在位置から10秒試す」で確認します。良ければ全体を処理します。</li><li data-i18n="helpStep3">処理後は同じ再生位置のまま元音声と処理後を切り替えて確認し、WAVで保存します。</li></ol>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacyBody">音声ファイル、録音内容、処理結果はブラウザー内だけで扱われ、このアプリから外部へ送信されません。実行時通信もCSPで遮断しています。</p>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
       <ul><li data-i18n="helpNoteFormat">読み込める形式はブラウザーの音声デコーダーに依存します。対応していない形式は読み込めません。</li><li data-i18n="helpNoteOutput">処理時に16 kHz・モノラルへ変換します。音楽の高音質変換ではなく、会話・録音の聞き取りやすさを目的としています。処理後の声が小さくなった場合は、音量を少し補正することがあります。</li><li data-i18n="helpNoteLimits">他人の声、音楽、強い残響、突発音などは十分に除去できない場合があります。重要な音声は保存後に聞き比べてください。</li><li data-i18n="helpNoteMic">マイク録音はブラウザーの権限とセキュリティ制限を受けます。file:// で許可されない場合はHTTPSまたはlocalhostで開いてください。</li></ul>
@@ -983,7 +1006,7 @@
           processTitle:'ノイズを軽減', processDesc:'設定は不要です。まず10秒だけ試して、良ければ全体を処理できます。', tryTen:'現在位置から10秒試す', tryTenCaption:'短い範囲でBefore / Afterを確認', cleanAll:'ファイル全体をきれいにする', cleanAllCaption:'GTCRNで音声全体の背景ノイズを軽減', monoNote:'処理時に16 kHz・モノラルへ変換します。声を中心とした録音向けです。', cancelProcess:'キャンセル', loadingRuntime:'処理エンジンを準備しています', processingPreview:'10秒プレビューを処理しています', processingAll:'ファイル全体を処理しています',
           resultTitle:'処理結果', before:'元の音声', after:'処理後', previewResult:'10秒プレビュー', fullResult:'ファイル全体', outputFilename:'出力ファイル名', outputFilenameHint:'拡張子は自動で .wav が付きます', saveWav:'WAVで保存', outputNote:'保存される音声は16 kHz・モノラルのPCM WAVです。',
           buildInfo:'技術情報', modelLabel:'モデル', appVersion:'アプリバージョン', dependencies:'内包依存数', footer:'音声のクリーニングはブラウザー内で完結',
-          helpBasicsTitle:'基本操作', helpStep1:'音声または動画を選びます。必要ならブラウザーで直接録音できます。', helpStep2:'波形上のシークバーを動かして位置を選び、「現在位置から10秒試す」で確認します。良ければ全体を処理します。', helpStep3:'処理後は同じ再生位置のまま元音声と処理後を切り替えて確認し、WAVで保存します。', helpPrivacyTitle:'プライバシー', helpPrivacyBody:'音声ファイル、録音内容、処理結果はブラウザー内だけで扱われ、このアプリから外部へ送信されません。実行時通信もCSPで遮断しています。', helpNotesTitle:'注意事項', helpNoteFormat:'読み込める形式はブラウザーの音声デコーダーに依存します。対応していない形式は読み込めません。', helpNoteOutput:'処理時に16 kHz・モノラルへ変換します。音楽の高音質変換ではなく、会話・録音の聞き取りやすさを目的としています。処理後の声が小さくなった場合は、音量を少し補正することがあります。', helpNoteLimits:'他人の声、音楽、強い残響、突発音などは十分に除去できない場合があります。重要な音声は保存後に聞き比べてください。', helpNoteMic:'マイク録音はブラウザーの権限とセキュリティ制限を受けます。file:// で許可されない場合はHTTPSまたはlocalhostで開いてください。', helpModelTitle:'使用モデル', helpModelBody:'GTCRN (Grouped Temporal Convolutional Recurrent Network) をWebAssemblyで実行します。モデルは端末内で動きます。', helpOffline:'保存したHTMLを直接開くと、オフラインで音声ファイルのノイズを減らし、WAVを保存できます。',
+          helpBasicsTitle:'基本操作', helpStep1:'音声または動画を選びます。必要ならブラウザーで直接録音できます。読み込みが終わると、画面上部に通知が出ます。', helpStep2:'波形上のシークバーを動かして位置を選び、「現在位置から10秒試す」で確認します。良ければ全体を処理します。', helpStep3:'処理後は同じ再生位置のまま元音声と処理後を切り替えて確認し、WAVで保存します。', helpPrivacyTitle:'プライバシー', helpPrivacyBody:'音声ファイル、録音内容、処理結果はブラウザー内だけで扱われ、このアプリから外部へ送信されません。実行時通信もCSPで遮断しています。', helpNotesTitle:'注意事項', helpNoteFormat:'読み込める形式はブラウザーの音声デコーダーに依存します。対応していない形式は読み込めません。', helpNoteOutput:'処理時に16 kHz・モノラルへ変換します。音楽の高音質変換ではなく、会話・録音の聞き取りやすさを目的としています。処理後の声が小さくなった場合は、音量を少し補正することがあります。', helpNoteLimits:'他人の声、音楽、強い残響、突発音などは十分に除去できない場合があります。重要な音声は保存後に聞き比べてください。', helpNoteMic:'マイク録音はブラウザーの権限とセキュリティ制限を受けます。file:// で許可されない場合はHTTPSまたはlocalhostで開いてください。', helpModelTitle:'使用モデル', helpModelBody:'GTCRN (Grouped Temporal Convolutional Recurrent Network) をWebAssemblyで実行します。モデルは端末内で動きます。', helpOffline:'保存したHTMLを直接開くと、オフラインで音声ファイルのノイズを減らし、WAVを保存できます。',
           mobileActions:'スマホの操作', compareLabel:'処理前後の比較', monoLabel:'モノラル', mobileFile:'音声', mobileClean:'ノイズ軽減', mobileTryTen:'10秒試す', mobileCleanAll:'全体を処理', mobileSave:'保存', saved:'WAVのダウンロードを開始しました', cancelled:'処理をキャンセルしました', decoded:'音声を読み込みました', recordingStarted:'録音を開始しました', recordingStopped:'録音を停止しました',
           loadingSource:'音声を読み込んでいます…', replaceConfirmTitle:'音声を置き換えますか？', replaceConfirmMessage:'現在の音声と処理結果は、このタブから消えます。元のファイルやダウンロード済みのWAVは削除されません。', replaceCancel:'キャンセル', replaceConfirmAction:'置き換える', recordingEmpty:'録音データがありません。もう一度録音してください。',
           previewNotSaveable:'10秒プレビューは保存できません。全体を処理するとWAVを保存できます。', savePreviousFull:'保存対象: 前回のファイル全体の処理結果（表示中の10秒プレビューではありません）', saveCurrentFull:'保存対象: ファイル全体の処理結果',
@@ -996,7 +1019,7 @@
           processTitle:'Reduce noise', processDesc:'No tuning required. Try 10 seconds first, then process the whole file if it sounds good.', tryTen:'Try 10 seconds from here', tryTenCaption:'Compare a short Before / After sample', cleanAll:'Clean the whole file', cleanAllCaption:'Reduce background noise across the file with GTCRN', monoNote:'Processing converts audio to 16 kHz mono. It is designed mainly for spoken recordings.', cancelProcess:'Cancel', loadingRuntime:'Preparing the processing engine', processingPreview:'Processing 10-second preview', processingAll:'Processing the whole file',
           resultTitle:'Result', before:'Original', after:'Cleaned', previewResult:'10-second preview', fullResult:'Whole file', outputFilename:'Output filename', outputFilenameHint:'The .wav extension is added automatically', saveWav:'Save WAV', outputNote:'Saved audio is 16 kHz mono PCM WAV.',
           buildInfo:'Technical information', modelLabel:'Model', appVersion:'App version', dependencies:'Embedded dependencies', footer:'Voice cleaning stays in the browser',
-          helpBasicsTitle:'Basics', helpStep1:'Choose an audio or video file, or record directly in the browser when microphone access is available.', helpStep2:'Move the seek bar on the waveform, try 10 seconds there, and process the whole file if you like the result.', helpStep3:'Switch between original and cleaned audio at the same playback position, then save the result as WAV.', helpPrivacyTitle:'Privacy', helpPrivacyBody:'Audio files, recordings, and results stay in the browser and are not sent outside this app. CSP also blocks runtime network access.', helpNotesTitle:'Notes', helpNoteFormat:'Readable formats depend on your browser audio decoder. Unsupported codecs or containers cannot be loaded.', helpNoteOutput:'Audio is converted to 16 kHz mono for processing. This tool targets intelligible speech rather than high-fidelity music conversion. The voice level may be adjusted slightly after noise reduction.', helpNoteLimits:'Other voices, music, strong reverberation, and transient noise may remain. Listen to important output after saving.', helpNoteMic:'Microphone recording depends on browser permissions and secure-context rules. If file:// is blocked, use HTTPS or localhost.', helpModelTitle:'Model', helpModelBody:'GTCRN (Grouped Temporal Convolutional Recurrent Network) runs locally through WebAssembly.', helpOffline:'Open the saved HTML file directly to reduce noise in audio files and save WAV files offline.',
+          helpBasicsTitle:'Basics', helpStep1:'Choose an audio or video file, or record directly in the browser when microphone access is available. The header confirms when the audio is ready.', helpStep2:'Move the seek bar on the waveform, try 10 seconds there, and process the whole file if you like the result.', helpStep3:'Switch between original and cleaned audio at the same playback position, then save the result as WAV.', helpPrivacyTitle:'Privacy', helpPrivacyBody:'Audio files, recordings, and results stay in the browser and are not sent outside this app. CSP also blocks runtime network access.', helpNotesTitle:'Notes', helpNoteFormat:'Readable formats depend on your browser audio decoder. Unsupported codecs or containers cannot be loaded.', helpNoteOutput:'Audio is converted to 16 kHz mono for processing. This tool targets intelligible speech rather than high-fidelity music conversion. The voice level may be adjusted slightly after noise reduction.', helpNoteLimits:'Other voices, music, strong reverberation, and transient noise may remain. Listen to important output after saving.', helpNoteMic:'Microphone recording depends on browser permissions and secure-context rules. If file:// is blocked, use HTTPS or localhost.', helpModelTitle:'Model', helpModelBody:'GTCRN (Grouped Temporal Convolutional Recurrent Network) runs locally through WebAssembly.', helpOffline:'Open the saved HTML file directly to reduce noise in audio files and save WAV files offline.',
           mobileActions:'Mobile actions', compareLabel:'Before and After comparison', monoLabel:'Mono', mobileFile:'Audio', mobileClean:'Clean', mobileTryTen:'Try 10 sec', mobileCleanAll:'Clean all', mobileSave:'Save', saved:'WAV download started', cancelled:'Processing cancelled', decoded:'Audio loaded', recordingStarted:'Recording started', recordingStopped:'Recording stopped',
           loadingSource:'Loading audio…', replaceConfirmTitle:'Replace audio?', replaceConfirmMessage:'Your current audio and processed results will be removed from this tab. Original files and previously downloaded WAVs are not deleted.', replaceCancel:'Cancel', replaceConfirmAction:'Replace audio', recordingEmpty:'No audio was recorded. Please try recording again.',
           previewNotSaveable:'A 10-second preview cannot be saved. Process the whole file to save WAV.', savePreviousFull:'Saving: previous whole-file result (not the 10-second preview being shown)', saveCurrentFull:'Saving: whole-file result',
@@ -1025,9 +1048,13 @@
       }
 
       const toast=$('#appToast'), toastMessage=$('#appToastMessage'), toastAction=$('#appToastAction');
-      let toastTimer=0, toastHandler=null;
+      const noticeHome=toast.parentNode;
+    let toastTimer=0, toastHandler=null;
       function dismissToast(){ clearTimeout(toastTimer); toast.classList.remove('show'); toastAction.hidden=true; toastHandler=null; }
-      window.AppToast=Object.freeze({ show({message,actionLabel='',onAction=null,duration=3200,tone='default'}={}) { clearTimeout(toastTimer); toastMessage.textContent=message||''; toast.dataset.tone=tone; toastHandler=typeof onAction==='function'?onAction:null; toastAction.hidden=!toastHandler; toastAction.textContent=actionLabel||''; toast.classList.add('show'); if(duration>0) toastTimer=setTimeout(dismissToast,duration); return {dismiss:dismissToast}; }, dismiss:dismissToast });
+      window.AppToast=Object.freeze({ show({message,actionLabel='',onAction=null,duration=3200,tone='default',inHeader=false}={}) {
+      const host=inHeader?$('.app-header .brand'):noticeHome;
+      if(host && toast.parentNode!==host)host.append(toast);
+      clearTimeout(toastTimer); toastMessage.textContent=message||''; toast.dataset.tone=tone; toastHandler=typeof onAction==='function'?onAction:null; toastAction.hidden=!toastHandler; toastAction.textContent=actionLabel||''; toast.classList.add('show'); if(duration>0) toastTimer=setTimeout(dismissToast,duration); return {dismiss:dismissToast}; }, dismiss:dismissToast });
       toastAction.addEventListener('click',()=>{ const h=toastHandler; dismissToast(); h?.(); });
 
       const state={ generation:0, runId:0, resultSwitchId:0, phase:'empty', source:null, sourcePcm:null, duration:0, sourceRate:0, sourceChannels:0, result:null, resultKind:null, resultStart:0, fullResult:null, worker:null, workerUrl:null, wasmBytes:null, objectUrls:new Set(), resultUrls:new Set() };
@@ -1250,7 +1277,7 @@
           $('#sourceAudio').src=preparedUrl;
           $('#outputFilename').value=safeStem(file.name.replace(/\.[^.]+$/,''),110)+'-cleaned';
           requestAnimationFrame(()=>{drawWave($('#sourceWaveCanvas'),decoded.pcm);if(previous&&!$('#replaceButton').disabled)$('#replaceButton').focus();});
-          setPhase('ready');window.AppToast.show({message:t('decoded'),tone:'success'});
+          setPhase('ready');window.AppToast.show({message:t('decoded'),tone:'success',inHeader:true});
         }catch(error){
           if(gen!==state.generation)return;
           showError('#sourceError',error?.message||t('decodeFailed'));
@@ -1529,7 +1556,7 @@
       const drop=$('#dropZone'); ['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('is-over');})); ['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('is-over');})); drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)loadSource(f);});
       $('#recordButton').addEventListener('click',toggleRecording); $('#recordAgainButton').addEventListener('click',toggleRecording); $('#previewButton').addEventListener('click',()=>runDenoise('preview')); $('#processButton').addEventListener('click',()=>runDenoise('full')); $('#cancelButton').addEventListener('click',()=>stopProcessing(true)); $('#mobileCancelButton').addEventListener('click',()=>stopProcessing(true)); $('#originalToggle').addEventListener('click',()=>switchResult('original')); $('#cleanedToggle').addEventListener('click',()=>switchResult('cleaned')); $('#saveButton').addEventListener('click',saveResult);
       $('#mobileSourceButton').addEventListener('click',()=>$('#sourceSection').scrollIntoView({behavior:'smooth',block:'start'})); $('#mobileProcessButton').addEventListener('click',()=>runDenoise(state.result?'full':'preview')); $('#mobileSaveButton').addEventListener('click',saveResult);
-      $('#languageButton').addEventListener('click',()=>{language=language==='ja'?'en':'ja';try{localStorage.setItem(`${APP_CONFIG.slug}:language`,language);}catch{}applyLanguage();});
+      $('#languageButton').addEventListener('click',()=>{ if ($('.app-header #appToast.show')) window.AppToast.dismiss(); language=language==='ja'?'en':'ja';try{localStorage.setItem(`${APP_CONFIG.slug}:language`,language);}catch{}applyLanguage();});
       const help=$('#helpDialog');$('#helpButton').addEventListener('click',()=>help.showModal());$('#closeHelpButton').addEventListener('click',()=>help.close());help.addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const r=help.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)help.close();});
 
       $('#brandName').textContent=language==='ja'?(APP_CONFIG.nameJa||APP_CONFIG.name):APP_CONFIG.name;$('#dependencyCount').textContent=String(BUILD_MANIFEST.dependencies?.length||0);document.body.classList.add('has-mobile-bottom-bar'); setPhase('empty'); resetWaveSeeks(); applyLanguage();
