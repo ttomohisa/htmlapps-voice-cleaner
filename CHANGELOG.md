@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 - 2026-12-27
+
+- The app name stays available as the main heading while you work.
+
 ## 1.0.4 - 2026-12-26
 
 - Show audio load status in the header so the recording button stays reachable after rotation.

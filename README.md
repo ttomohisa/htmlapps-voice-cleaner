@@ -179,3 +179,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.0.4
 
 Show audio load status in the header so the recording button stays reachable after rotation.
+
+## v1.0.5
+
+The app name stays available as the main heading while you work.
