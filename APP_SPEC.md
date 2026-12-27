@@ -6,7 +6,7 @@
 - Move existing lower build disclosure intact to the final scrollable Help content. Keep metadata available on phone and desktop; preserve keyboard activation and existing modal scroll behavior.
 - Existing equivalent local-processing badges remain `Fully local processing`; privacy text, runtime, versions and dependencies stay unchanged.
 
-Version 1.0.4. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
+Version 1.0.5. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
 
 ## Workflow and state
 - Empty: choose/drop audio/video or record; output unavailable.
@@ -78,3 +78,7 @@ Version 1.0.4. Voice Cleaner reduces background noise in speech with local GTCRN
 ## v1.0.4 — Interaction requirements
 
 Show audio load status in the header so the recording button stays reachable after rotation.
+
+## v1.0.5 — Interaction requirements
+
+The app name stays available as the main heading while you work.
