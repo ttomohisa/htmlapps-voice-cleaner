@@ -6,7 +6,7 @@
 - Move existing lower build disclosure intact to the final scrollable Help content. Keep metadata available on phone and desktop; preserve keyboard activation and existing modal scroll behavior.
 - Existing equivalent local-processing badges remain `Fully local processing`; privacy text, runtime, versions and dependencies stay unchanged.
 
-Version 1.0.5. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
+Version 1.0.6. Voice Cleaner reduces background noise in speech with local GTCRN WebAssembly, plays the original and cleaned audio for comparison, and exports WAV.
 
 ## Workflow and state
 - Empty: choose/drop audio/video or record; output unavailable.
@@ -40,8 +40,9 @@ Version 1.0.5. Voice Cleaner reduces background noise in speech with local GTCRN
 - Derive the suggested name by removing the input extension once and adding `-cleaned`. Keep internal dots and revision numbers when saving. Normalize a typed WAV suffix, replace unsafe characters and use `voice-cleaner.wav` for an empty stem.
 - Do not claim arbitrary user-facing model strength: one GTCRN processing mode.
 - Preview is 10 seconds from the source waveform/playback seek position; full processing is separate.
-- Each waveform shows a live progress cursor; click, tap, or drag to seek. Native range controls support arrow keys, Home and End.
-- The original and cleaned result waveforms share a playback clock; changing either waveform seeks both, including after Before/After switching.
+- Each waveform shows the full playhead knob from start to finish. Click, tap, or drag across the full width to seek. Native range controls support arrow keys, Home and End.
+- The original and cleaned result waveforms share a playback clock. Seeking either moves both. Keep their position while the other track loads, even if the browser temporarily reports zero.
+- Each new preview or full result starts with Original selected. Exactly one comparison button is visually active and exposes `aria-pressed="true"`. The other reports `false`. Changing language preserves the selection.
 - Source replacement validates and decodes the candidate before confirmation. Failed decoding or canceling leaves the current audio, WAV result, and filename intact. Confirming replacement revokes old Blob URLs and resets results.
 - Long inputs consume memory; no guarantee of unlimited file length.
 - A completed full-length WAV remains available after later 10-second previews and failed/canceled runs for the same audio. The save UI identifies the full-length target, never exports a preview in its place.
@@ -64,6 +65,7 @@ Version 1.0.5. Voice Cleaner reduces background noise in speech with local GTCRN
 - Empty state; valid/invalid file; supported audio/video decode; microphone permission and recording; 10-second preview; full processing; cancel during first engine startup and during Worker execution; stale callbacks; replacement accept/cancel/decode failure; A/B aligned playback; preserved full WAV after a preview; WAV name and header; language switching.
 - Desktop and smartphone, no horizontal overflow, help scroll to bottom, bottom nav doesn't cover content.
 - Waveform seeking with mouse/touch/keyboard, playhead tracking during playback, original/cleaned seek synchronization, and cursor reset when loading a replacement file.
+- Check all three playhead knobs at the start, middle and end on desktop and at 320px without horizontal scrolling. Check the active and pressed states after switching tracks, changing language and processing again.
 - Both HTML variants and the repository-root copy use the pinned dependencies and require no external connections.
 - Open each HTML variant via `file://` in a fresh offline browser context. Preview audio and save a full WAV matching the HTTP build for the same input.
 

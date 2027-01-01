@@ -495,7 +495,9 @@
     .wave-wrap { position: relative; min-width: 0; max-width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fbfbf9; }
     .wave-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 0; color: var(--muted); font-size: 10px; font-weight: 760; }
     .wave-canvas { display: block; width: 100%; height: 92px; }
-    .wave-stage { position: relative; isolation: isolate; }
+    /* Reserve space for the 7px knob radius on both ends. The range input still spans the full stage. */
+    .wave-stage { position: relative; isolation: isolate; display: grid; grid-template-columns: 8px minmax(0, 1fr) 8px; }
+    .wave-canvas, .wave-seek-progress, .wave-playhead { grid-column: 2 / 3; }
     .wave-seek-progress { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(22, 98, 79, .07); pointer-events: none; }
     .wave-playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--accent); transform: translateX(-1px); pointer-events: none; }
     .wave-playhead::before { content: ''; position: absolute; left: 50%; top: 5px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.24); transform: translateX(-50%); }
@@ -817,8 +819,8 @@
         <div class="vc-panel-body vc-stack">
           <div class="compare-card">
             <div class="compare-switch" role="group" data-i18n-aria-label="compareLabel" aria-label="処理前後の比較">
-              <button id="originalToggle" type="button" class="is-active" data-i18n="before">元の音声</button>
-              <button id="cleanedToggle" type="button" data-i18n="after">処理後</button>
+              <button id="originalToggle" type="button" class="is-active" aria-pressed="true" data-i18n="before">元の音声</button>
+              <button id="cleanedToggle" type="button" aria-pressed="false" data-i18n="after">処理後</button>
             </div>
             <audio id="resultAudio" controls preload="metadata"></audio>
             <div class="result-context" id="resultContext">—</div>
@@ -896,7 +898,7 @@
     <div class="dialog-body">
       <!-- APP:HELP:BEGIN -->
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
-      <ol><li data-i18n="helpStep1">音声または動画を選びます。必要ならブラウザーで直接録音できます。読み込みが終わると、画面上部に通知が出ます。</li><li data-i18n="helpStep2">波形上のシークバーを動かして位置を選び、「現在位置から10秒試す」で確認します。良ければ全体を処理します。</li><li data-i18n="helpStep3">処理後は同じ再生位置のまま元音声と処理後を切り替えて確認し、WAVで保存します。</li></ol>
+      <ol><li data-i18n="helpStep1">音声または動画を選びます。必要ならブラウザーで直接録音できます。読み込みが終わると、画面上部に通知が出ます。</li><li data-i18n="helpStep2">波形上のシークバーを動かして位置を選び、「現在位置から10秒試す」で確認します。良ければ全体を処理します。</li><li data-i18n="helpStep3">結果を表示すると、最初は「元の音声」が選択されています。「処理後」に切り替えて同じ位置で聞き比べ、全体を処理したらWAVで保存します。</li></ol>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacyBody">音声ファイル、録音内容、処理結果はブラウザー内だけで扱われ、このアプリから外部へ送信されません。実行時通信もCSPで遮断しています。</p>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
       <ul><li data-i18n="helpNoteFormat">読み込める形式はブラウザーの音声デコーダーに依存します。対応していない形式は読み込めません。</li><li data-i18n="helpNoteOutput">処理時に16 kHz・モノラルへ変換します。音楽の高音質変換ではなく、会話・録音の聞き取りやすさを目的としています。処理後の声が小さくなった場合は、音量を少し補正することがあります。</li><li data-i18n="helpNoteLimits">他人の声、音楽、強い残響、突発音などは十分に除去できない場合があります。重要な音声は保存後に聞き比べてください。</li><li data-i18n="helpNoteMic">マイク録音はブラウザーの権限とセキュリティ制限を受けます。file:// で許可されない場合はHTTPSまたはlocalhostで開いてください。</li></ul>
@@ -1006,7 +1008,7 @@
           processTitle:'ノイズを軽減', processDesc:'設定は不要です。まず10秒だけ試して、良ければ全体を処理できます。', tryTen:'現在位置から10秒試す', tryTenCaption:'短い範囲でBefore / Afterを確認', cleanAll:'ファイル全体をきれいにする', cleanAllCaption:'GTCRNで音声全体の背景ノイズを軽減', monoNote:'処理時に16 kHz・モノラルへ変換します。声を中心とした録音向けです。', cancelProcess:'キャンセル', loadingRuntime:'処理エンジンを準備しています', processingPreview:'10秒プレビューを処理しています', processingAll:'ファイル全体を処理しています',
           resultTitle:'処理結果', before:'元の音声', after:'処理後', previewResult:'10秒プレビュー', fullResult:'ファイル全体', outputFilename:'出力ファイル名', outputFilenameHint:'拡張子は自動で .wav が付きます', saveWav:'WAVで保存', outputNote:'保存される音声は16 kHz・モノラルのPCM WAVです。',
           buildInfo:'技術情報', modelLabel:'モデル', appVersion:'アプリバージョン', dependencies:'内包依存数', footer:'音声のクリーニングはブラウザー内で完結',
-          helpBasicsTitle:'基本操作', helpStep1:'音声または動画を選びます。必要ならブラウザーで直接録音できます。読み込みが終わると、画面上部に通知が出ます。', helpStep2:'波形上のシークバーを動かして位置を選び、「現在位置から10秒試す」で確認します。良ければ全体を処理します。', helpStep3:'処理後は同じ再生位置のまま元音声と処理後を切り替えて確認し、WAVで保存します。', helpPrivacyTitle:'プライバシー', helpPrivacyBody:'音声ファイル、録音内容、処理結果はブラウザー内だけで扱われ、このアプリから外部へ送信されません。実行時通信もCSPで遮断しています。', helpNotesTitle:'注意事項', helpNoteFormat:'読み込める形式はブラウザーの音声デコーダーに依存します。対応していない形式は読み込めません。', helpNoteOutput:'処理時に16 kHz・モノラルへ変換します。音楽の高音質変換ではなく、会話・録音の聞き取りやすさを目的としています。処理後の声が小さくなった場合は、音量を少し補正することがあります。', helpNoteLimits:'他人の声、音楽、強い残響、突発音などは十分に除去できない場合があります。重要な音声は保存後に聞き比べてください。', helpNoteMic:'マイク録音はブラウザーの権限とセキュリティ制限を受けます。file:// で許可されない場合はHTTPSまたはlocalhostで開いてください。', helpModelTitle:'使用モデル', helpModelBody:'GTCRN (Grouped Temporal Convolutional Recurrent Network) をWebAssemblyで実行します。モデルは端末内で動きます。', helpOffline:'保存したHTMLを直接開くと、オフラインで音声ファイルのノイズを減らし、WAVを保存できます。',
+          helpBasicsTitle:'基本操作', helpStep1:'音声または動画を選びます。必要ならブラウザーで直接録音できます。読み込みが終わると、画面上部に通知が出ます。', helpStep2:'波形上のシークバーを動かして位置を選び、「現在位置から10秒試す」で確認します。良ければ全体を処理します。', helpStep3:'結果を表示すると、最初は「元の音声」が選択されています。「処理後」に切り替えて同じ位置で聞き比べ、全体を処理したらWAVで保存します。', helpPrivacyTitle:'プライバシー', helpPrivacyBody:'音声ファイル、録音内容、処理結果はブラウザー内だけで扱われ、このアプリから外部へ送信されません。実行時通信もCSPで遮断しています。', helpNotesTitle:'注意事項', helpNoteFormat:'読み込める形式はブラウザーの音声デコーダーに依存します。対応していない形式は読み込めません。', helpNoteOutput:'処理時に16 kHz・モノラルへ変換します。音楽の高音質変換ではなく、会話・録音の聞き取りやすさを目的としています。処理後の声が小さくなった場合は、音量を少し補正することがあります。', helpNoteLimits:'他人の声、音楽、強い残響、突発音などは十分に除去できない場合があります。重要な音声は保存後に聞き比べてください。', helpNoteMic:'マイク録音はブラウザーの権限とセキュリティ制限を受けます。file:// で許可されない場合はHTTPSまたはlocalhostで開いてください。', helpModelTitle:'使用モデル', helpModelBody:'GTCRN (Grouped Temporal Convolutional Recurrent Network) をWebAssemblyで実行します。モデルは端末内で動きます。', helpOffline:'保存したHTMLを直接開くと、オフラインで音声ファイルのノイズを減らし、WAVを保存できます。',
           mobileActions:'スマホの操作', compareLabel:'処理前後の比較', monoLabel:'モノラル', mobileFile:'音声', mobileClean:'ノイズ軽減', mobileTryTen:'10秒試す', mobileCleanAll:'全体を処理', mobileSave:'保存', saved:'WAVのダウンロードを開始しました', cancelled:'処理をキャンセルしました', decoded:'音声を読み込みました', recordingStarted:'録音を開始しました', recordingStopped:'録音を停止しました',
           loadingSource:'音声を読み込んでいます…', replaceConfirmTitle:'音声を置き換えますか？', replaceConfirmMessage:'現在の音声と処理結果は、このタブから消えます。元のファイルやダウンロード済みのWAVは削除されません。', replaceCancel:'キャンセル', replaceConfirmAction:'置き換える', recordingEmpty:'録音データがありません。もう一度録音してください。',
           previewNotSaveable:'10秒プレビューは保存できません。全体を処理するとWAVを保存できます。', savePreviousFull:'保存対象: 前回のファイル全体の処理結果（表示中の10秒プレビューではありません）', saveCurrentFull:'保存対象: ファイル全体の処理結果',
@@ -1019,7 +1021,7 @@
           processTitle:'Reduce noise', processDesc:'No tuning required. Try 10 seconds first, then process the whole file if it sounds good.', tryTen:'Try 10 seconds from here', tryTenCaption:'Compare a short Before / After sample', cleanAll:'Clean the whole file', cleanAllCaption:'Reduce background noise across the file with GTCRN', monoNote:'Processing converts audio to 16 kHz mono. It is designed mainly for spoken recordings.', cancelProcess:'Cancel', loadingRuntime:'Preparing the processing engine', processingPreview:'Processing 10-second preview', processingAll:'Processing the whole file',
           resultTitle:'Result', before:'Original', after:'Cleaned', previewResult:'10-second preview', fullResult:'Whole file', outputFilename:'Output filename', outputFilenameHint:'The .wav extension is added automatically', saveWav:'Save WAV', outputNote:'Saved audio is 16 kHz mono PCM WAV.',
           buildInfo:'Technical information', modelLabel:'Model', appVersion:'App version', dependencies:'Embedded dependencies', footer:'Voice cleaning stays in the browser',
-          helpBasicsTitle:'Basics', helpStep1:'Choose an audio or video file, or record directly in the browser when microphone access is available. The header confirms when the audio is ready.', helpStep2:'Move the seek bar on the waveform, try 10 seconds there, and process the whole file if you like the result.', helpStep3:'Switch between original and cleaned audio at the same playback position, then save the result as WAV.', helpPrivacyTitle:'Privacy', helpPrivacyBody:'Audio files, recordings, and results stay in the browser and are not sent outside this app. CSP also blocks runtime network access.', helpNotesTitle:'Notes', helpNoteFormat:'Readable formats depend on your browser audio decoder. Unsupported codecs or containers cannot be loaded.', helpNoteOutput:'Audio is converted to 16 kHz mono for processing. This tool targets intelligible speech rather than high-fidelity music conversion. The voice level may be adjusted slightly after noise reduction.', helpNoteLimits:'Other voices, music, strong reverberation, and transient noise may remain. Listen to important output after saving.', helpNoteMic:'Microphone recording depends on browser permissions and secure-context rules. If file:// is blocked, use HTTPS or localhost.', helpModelTitle:'Model', helpModelBody:'GTCRN (Grouped Temporal Convolutional Recurrent Network) runs locally through WebAssembly.', helpOffline:'Open the saved HTML file directly to reduce noise in audio files and save WAV files offline.',
+          helpBasicsTitle:'Basics', helpStep1:'Choose an audio or video file, or record directly in the browser when microphone access is available. The header confirms when the audio is ready.', helpStep2:'Move the seek bar on the waveform, try 10 seconds there, and process the whole file if you like the result.', helpStep3:'Each result starts with Original selected. Switch to Cleaned to compare at the same playback position. After processing the whole file, save it as WAV.', helpPrivacyTitle:'Privacy', helpPrivacyBody:'Audio files, recordings, and results stay in the browser and are not sent outside this app. CSP also blocks runtime network access.', helpNotesTitle:'Notes', helpNoteFormat:'Readable formats depend on your browser audio decoder. Unsupported codecs or containers cannot be loaded.', helpNoteOutput:'Audio is converted to 16 kHz mono for processing. This tool targets intelligible speech rather than high-fidelity music conversion. The voice level may be adjusted slightly after noise reduction.', helpNoteLimits:'Other voices, music, strong reverberation, and transient noise may remain. Listen to important output after saving.', helpNoteMic:'Microphone recording depends on browser permissions and secure-context rules. If file:// is blocked, use HTTPS or localhost.', helpModelTitle:'Model', helpModelBody:'GTCRN (Grouped Temporal Convolutional Recurrent Network) runs locally through WebAssembly.', helpOffline:'Open the saved HTML file directly to reduce noise in audio files and save WAV files offline.',
           mobileActions:'Mobile actions', compareLabel:'Before and After comparison', monoLabel:'Mono', mobileFile:'Audio', mobileClean:'Clean', mobileTryTen:'Try 10 sec', mobileCleanAll:'Clean all', mobileSave:'Save', saved:'WAV download started', cancelled:'Processing cancelled', decoded:'Audio loaded', recordingStarted:'Recording started', recordingStopped:'Recording stopped',
           loadingSource:'Loading audio…', replaceConfirmTitle:'Replace audio?', replaceConfirmMessage:'Your current audio and processed results will be removed from this tab. Original files and previously downloaded WAVs are not deleted.', replaceCancel:'Cancel', replaceConfirmAction:'Replace audio', recordingEmpty:'No audio was recorded. Please try recording again.',
           previewNotSaveable:'A 10-second preview cannot be saved. Process the whole file to save WAV.', savePreviousFull:'Saving: previous whole-file result (not the 10-second preview being shown)', saveCurrentFull:'Saving: whole-file result',
@@ -1178,7 +1180,9 @@
         group.sliders.forEach(input=>input.addEventListener('input',()=>seekGroupTo(group,Number(input.value))));
         const syncFromAudio=()=>{
           const pending=group.audio.dataset.pendingWaveSeek;
-          if(pending!==undefined && group.audio.readyState>=1){
+          if(pending!==undefined){
+            // Changing tracks can emit timeupdate at zero before the new metadata arrives.
+            if(group.audio.readyState<1)return;
             delete group.audio.dataset.pendingWaveSeek;
             seekGroupTo(group,Number(pending));
           } else syncSeekGroup(group);
@@ -1443,6 +1447,14 @@
       }
 
       function getResultOriginal(){ if(!state.result)return null; if(state.resultKind==='full')return state.sourcePcm; const a=Math.round(state.resultStart*SAMPLE_RATE);return state.sourcePcm.slice(a,a+state.result.length); }
+      function updateCompareButtons(selected){
+        for(const track of ['original','cleaned']){
+          const button=$(`#${track}Toggle`);
+          const active=track===selected;
+          button.classList.toggle('is-active',active);
+          button.setAttribute('aria-pressed',String(active));
+        }
+      }
       function commitResult(kind,start,output){
         // Create new playback URLs before touching the last successful result.
         const a=Math.round(start*SAMPLE_RATE);
@@ -1459,7 +1471,7 @@
         if(kind==='full')state.fullResult=output;
         audio.dataset.originalUrl=originalUrl;audio.dataset.cleanedUrl=cleanUrl;
         audio.src=originalUrl;
-        $('#originalToggle').classList.add('is-active');$('#cleanedToggle').classList.remove('is-active');
+        updateCompareButtons('original');
         $('#resultSection').hidden=false;
         updateResultLabels();updateMobileControls();syncSeekGroup(seekGroups[1],0);
         requestAnimationFrame(()=>{
@@ -1479,12 +1491,11 @@
       }
       async function switchResult(which){
         const audio=$('#resultAudio');if(!state.result)return;
-        const time=audio.currentTime||0,playing=!audio.paused;
+        const time=Number(audio.dataset.pendingWaveSeek ?? audio.currentTime)||0,playing=!audio.paused;
         const url=audio.dataset[which==='cleaned'?'cleanedUrl':'originalUrl'];
         const switchId=++state.resultSwitchId;
         if(audio.src===url)return;
-        $('#originalToggle').classList.toggle('is-active',which==='original');
-        $('#cleanedToggle').classList.toggle('is-active',which==='cleaned');
+        updateCompareButtons(which);
         const ready=new Promise(resolve=>{
           const done=()=>{audio.removeEventListener('loadedmetadata',done);audio.removeEventListener('error',done);resolve();};
           audio.addEventListener('loadedmetadata',done);audio.addEventListener('error',done);
