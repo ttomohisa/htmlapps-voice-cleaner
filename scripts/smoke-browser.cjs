@@ -232,6 +232,16 @@ const server = http.createServer((req, res) => {
     });
     await page.waitForFunction(()=>Math.abs(document.querySelector('#resultAudio').currentTime - 1)<0.12,null,{timeout:10000});
     assert.ok(Math.abs(Number(await beforeSeek.inputValue())-Number(await afterSeek.inputValue()))<0.12,'Both waveform positions should agree');
+    const switchingPositions = await page.locator('#cleanedToggle').evaluate(button => {
+      const positions = () => Array.from(document.querySelectorAll('.wave-compare .wave-seek'), input => input.valueAsNumber);
+      button.click();
+      // Reproduce a timeupdate at zero before the new track's metadata arrives.
+      document.querySelector('#resultAudio').dispatchEvent(new Event('timeupdate'));
+      const loading = positions();
+      document.querySelector('#originalToggle').click();
+      return [loading, positions()];
+    });
+    assert.deepEqual(switchingPositions, [[1, 1], [1, 1]], 'Both playheads must hold their position across rapid switches');
     await page.locator('#cleanedToggle').click();
     await page.waitForFunction(()=>document.querySelector('#cleanedToggle').classList.contains('is-active') && Math.abs(document.querySelector('#resultAudio').currentTime - 1)<0.15,null,{timeout:10000});
     await checkPlayhead(beforeSeek, 0.5);

@@ -1180,7 +1180,9 @@
         group.sliders.forEach(input=>input.addEventListener('input',()=>seekGroupTo(group,Number(input.value))));
         const syncFromAudio=()=>{
           const pending=group.audio.dataset.pendingWaveSeek;
-          if(pending!==undefined && group.audio.readyState>=1){
+          if(pending!==undefined){
+            // Changing tracks can emit timeupdate at zero before the new metadata arrives.
+            if(group.audio.readyState<1)return;
             delete group.audio.dataset.pendingWaveSeek;
             seekGroupTo(group,Number(pending));
           } else syncSeekGroup(group);
@@ -1489,7 +1491,7 @@
       }
       async function switchResult(which){
         const audio=$('#resultAudio');if(!state.result)return;
-        const time=audio.currentTime||0,playing=!audio.paused;
+        const time=Number(audio.dataset.pendingWaveSeek ?? audio.currentTime)||0,playing=!audio.paused;
         const url=audio.dataset[which==='cleaned'?'cleanedUrl':'originalUrl'];
         const switchId=++state.resultSwitchId;
         if(audio.src===url)return;

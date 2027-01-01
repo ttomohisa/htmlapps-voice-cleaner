@@ -41,7 +41,7 @@ Version 1.0.6. Voice Cleaner reduces background noise in speech with local GTCRN
 - Do not claim arbitrary user-facing model strength: one GTCRN processing mode.
 - Preview is 10 seconds from the source waveform/playback seek position; full processing is separate.
 - Each waveform shows the full playhead knob from start to finish. Click, tap, or drag across the full width to seek. Native range controls support arrow keys, Home and End.
-- The original and cleaned result waveforms share a playback clock; changing either waveform seeks both, including after Before/After switching.
+- The original and cleaned result waveforms share a playback clock. Seeking either moves both. Keep their position while the other track loads, even if the browser temporarily reports zero.
 - Each new preview or full result starts with Original selected. Exactly one comparison button is visually active and exposes `aria-pressed="true"`. The other reports `false`. Changing language preserves the selection.
 - Source replacement validates and decodes the candidate before confirmation. Failed decoding or canceling leaves the current audio, WAV result, and filename intact. Confirming replacement revokes old Blob URLs and resets results.
 - Long inputs consume memory; no guarantee of unlimited file length.

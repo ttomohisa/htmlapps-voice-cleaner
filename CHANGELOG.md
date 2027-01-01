@@ -3,6 +3,7 @@
 ## 1.0.6 - 2027-01-01
 
 - Keep the entire playhead visible at both ends of the source and comparison waveforms.
+- Prevent both playheads from briefly jumping to the start when switching between tracks.
 - Expose the selected Original or Cleaned track to screen readers, including after a language change.
 - Refresh the Japanese, English and mobile README screenshots with a recording loaded.
 
