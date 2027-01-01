@@ -35,6 +35,41 @@ function pcmWav(seconds = 2, rate = 16000) {
   return wav;
 }
 
+async function checkPlayhead(slider, fraction) {
+  const { id, clearance, offset, fullWidth } = await slider.evaluate((input, fraction) => {
+    const frame = input.closest('.wave-wrap');
+    const canvas = frame.querySelector('canvas').getBoundingClientRect();
+    const head = frame.querySelector('.wave-playhead');
+    const line = head.getBoundingClientRect();
+    const knob = getComputedStyle(head, '::before');
+    // The centered knob includes a white border outside its colored disc.
+    const border = knob.boxSizing === 'border-box' ? 0
+      : parseFloat(knob.borderLeftWidth) + parseFloat(knob.borderRightWidth);
+    const radius = (parseFloat(knob.width) + border) / 2;
+    const center = line.left + line.width / 2;
+    const left = frame.getBoundingClientRect().left + frame.clientLeft;
+    const right = left + frame.clientWidth;
+    const hitArea = input.getBoundingClientRect();
+    return {
+      id: input.id,
+      clearance: Math.min(center - left, right - center) - radius,
+      offset: center - (canvas.left + canvas.width * fraction),
+      fullWidth: hitArea.left <= left && hitArea.right >= right
+    };
+  }, fraction);
+  assert.ok(clearance >= 0, `${id}: clipped playhead at ${fraction} (clearance ${clearance}px)`);
+  assert.ok(Math.abs(offset) < 1, `${id}: playhead off by ${offset}px at ${fraction}`);
+  assert.ok(fullWidth, id + ': the edges must still be seekable');
+}
+
+async function checkComparison(page, selected) {
+  for (const track of ['original', 'cleaned']) {
+    const button = page.locator('#' + track + 'Toggle');
+    assert.equal(await button.getAttribute('aria-pressed'), String(track === selected), track + ' pressed state');
+    assert.equal(await button.evaluate(el => el.classList.contains('is-active')), track === selected, track + ' highlight');
+  }
+}
+
 // Loading over localhost misses restrictions on workers in a file:// document.
 async function checkOfflineExport(browser, filename, locale, expectedWav) {
   const context = await browser.newContext({ locale, acceptDownloads: true });
@@ -69,10 +104,17 @@ async function checkOfflineExport(browser, filename, locale, expectedWav) {
       document.querySelector('#processError').textContent.trim(), null, { timeout: 45000 });
     assert.equal(await page.locator('#processError').textContent(), '', filename + ': preview failed, ' + issues.join(', '));
     assert.ok(await page.locator('#saveButton').isDisabled(), 'A preview is not a full export');
+    await checkComparison(page, 'original');
+    await page.locator('#cleanedToggle').click();
+    await checkComparison(page, 'cleaned');
+    await page.locator('#languageButton').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), locale === 'ja-JP' ? 'en' : 'ja');
+    await checkComparison(page, 'cleaned');
     await page.locator('#processButton').click();
     await page.waitForFunction(() => !document.querySelector('#saveButton').disabled ||
       document.querySelector('#processError').textContent.trim(), null, { timeout: 45000 });
     assert.equal(await page.locator('#processError').textContent(), '', filename + ': processing failed');
+    await checkComparison(page, 'original');
     const output = page.locator('#outputFilename');
     assert.equal(await output.inputValue(), 'offline.take.02-cleaned');
     for (const [edited, expected] of [
@@ -153,17 +195,20 @@ const server = http.createServer((req, res) => {
     assert.ok(await page.locator('.page-intro').isVisible(), 'Desktop hero remains visible after loading audio');
     const sourceSeek = page.locator('#sourceWaveSeek');
     assert.ok(await sourceSeek.isEnabled(), 'Source waveform seek bar must be enabled');
+    await checkPlayhead(sourceSeek, 0);
     await sourceSeek.evaluate(el => {
       el.value=String(Number(el.max)/2);
       el.dispatchEvent(new Event('input',{bubbles:true}));
     });
     await page.waitForFunction(()=>Math.abs(document.querySelector('#sourceAudio').currentTime - 1)<0.12,null,{timeout:10000});
     assert.match(await page.locator('#sourceWaveDuration').textContent(),/0:01 \/ 0:02/);
+    await checkPlayhead(sourceSeek, 0.5);
     await sourceSeek.focus();
     await page.keyboard.press('Home');
     await page.waitForFunction(()=>document.querySelector('#sourceAudio').currentTime<0.10,null,{timeout:10000});
     await page.keyboard.press('End');
     await page.waitForFunction(()=>document.querySelector('#sourceAudio').currentTime>1.8,null,{timeout:10000});
+    await checkPlayhead(sourceSeek, 1);
     await page.keyboard.press('Home');
     await page.locator('#processButton').click();
     await page.waitForFunction(() => {
@@ -179,6 +224,8 @@ const server = http.createServer((req, res) => {
     const beforeSeek=page.locator('#beforeWaveSeek');
     const afterSeek=page.locator('#afterWaveSeek');
     assert.ok(await beforeSeek.isEnabled() && await afterSeek.isEnabled(), 'Comparison waveforms must be seekable');
+    await checkPlayhead(beforeSeek, 0);
+    await checkPlayhead(afterSeek, 0);
     await afterSeek.evaluate(el=>{
       el.value=String(Number(el.max)/2);
       el.dispatchEvent(new Event('input',{bubbles:true}));
@@ -187,6 +234,17 @@ const server = http.createServer((req, res) => {
     assert.ok(Math.abs(Number(await beforeSeek.inputValue())-Number(await afterSeek.inputValue()))<0.12,'Both waveform positions should agree');
     await page.locator('#cleanedToggle').click();
     await page.waitForFunction(()=>document.querySelector('#cleanedToggle').classList.contains('is-active') && Math.abs(document.querySelector('#resultAudio').currentTime - 1)<0.15,null,{timeout:10000});
+    await checkPlayhead(beforeSeek, 0.5);
+    await checkPlayhead(afterSeek, 0.5);
+    await page.setViewportSize({width:320,height:640});
+    await sourceSeek.click();
+    for (const seek of [sourceSeek, beforeSeek, afterSeek]) await checkPlayhead(seek, 0.5);
+    for (const [key, slider, fraction] of [['End', beforeSeek, 1], ['Home', afterSeek, 0]]) {
+      await sourceSeek.press(key);
+      await slider.press(key);
+      for (const seek of [sourceSeek, beforeSeek, afterSeek]) await checkPlayhead(seek, fraction);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow at 320px');
+    }
     await page.setViewportSize({width:390,height:844});
     assert.ok(await page.locator('.page-intro').isHidden(), 'Phone hero should disappear after audio loads');
     assert.ok(await page.locator('#sourceSection').isVisible(), 'Audio panel remains visible without hero');

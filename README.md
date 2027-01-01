@@ -25,7 +25,7 @@ Voice Cleaner needs no installation or registration. Files, microphone recording
 - **Record from a microphone** — Grant permission and make a new recording in the browser. This does not process live calls in real time. You can also record again after loading audio.
 - **Try just 10 seconds** — Choose a start point on the waveform and listen to a short cleaned sample before processing the whole file.
 - **Conservative speech-level restoration** — When suppression appears to make speech quieter, apply a small peak-limited gain of up to approximately +2.6 dB. Silence and steady noise should remain unchanged; residual noise may also increase slightly, and not every recording is adjusted.
-- **Compare Before / After** — Switch original and cleaned audio at the same playback position. Interactive waveform seek bars support clicking, tapping, dragging, and synchronized seeking across both result waveforms.
+- **Compare Before / After** — Switch between Original and Cleaned at the same playback position. Screen readers can identify the selected track. Click, tap or drag either result waveform to move both playheads.
 - **Export WAV** — After processing the whole recording, choose a filename and save a 16 kHz mono 16-bit PCM WAV file.
 - **Work on-device** — The model and runtime are embedded in a single HTML file, with Japanese and English UI for desktop and mobile.
 
@@ -57,7 +57,7 @@ The normal HTML build does not require Python or Node.js. It uses Windows PowerS
 2. **Choose a position** — Click, tap, or drag along the source waveform to seek. You can also use the audio player's controls.
 3. **Preview 10 seconds** — Select “Try 10 seconds from here” to compare a short portion.
 4. **Process the entire recording** — If the result sounds useful, run “Clean the whole file.” Progress is displayed, and the operation can be cancelled.
-5. **Compare and save** — Switch between Original and Cleaned, seeking either result waveform to move both playheads. Edit the output filename, then save the WAV.
+5. **Compare and save** — Each result opens with Original selected. Switch to Cleaned to hear the difference. Edit the output filename, then save the WAV.
 
 For an input named `interview.take.02.wav`, the suggested download is `interview.take.02-cleaned.wav`. You can edit the name before saving. The app adds the `.wav` extension automatically.
 
@@ -75,7 +75,7 @@ When replacing audio, the app first verifies that the new file can be decoded, t
 | `Home` / `End` while focused | Seek to the beginning / end |
 | Seek either Before / After waveform | Synchronize the two result positions |
 
-On mobile, the bottom navigation provides Audio, Clean, and Save actions. Save stays disabled until there is a complete processed result, which remains available after later previews.
+On mobile, the middle action in the bottom bar changes from **Try 10 sec** to **Clean all** once you have a result. Save stays disabled until there is a complete processed result, which remains available after later previews.
 
 ## Single HTML and offline use
 
